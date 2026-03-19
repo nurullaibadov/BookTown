@@ -1,0 +1,657 @@
+### BookTown API – HTTP Test Dosyası
+### VS Code: REST Client eklentisi ile kullanın
+### Visual Studio: .http dosyası doğrudan desteklenir
+
+@baseUrl = http://localhost:5000/api
+@adminEmail = admin@booktown.com
+@adminPassword = Admin123!
+
+### ─────────────────────────────────────────
+### 1. AUTH – Kayıt
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Kullanici",
+  "email": "test@example.com",
+  "userName": "testuser",
+  "password": "Test123!",
+  "confirmPassword": "Test123!",
+  "phoneNumber": "05551234567"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 2. AUTH – Admin Girişi
+### ─────────────────────────────────────────
+
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+###
+
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@refreshToken = {{loginAdmin.response.body.data.refreshToken}}
+
+### ─────────────────────────────────────────
+### 3. AUTH – Token Yenile
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/auth/refresh-token
+Content-Type: application/json
+
+{
+  "accessToken": "{{adminToken}}",
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 4. AUTH – Şifremi Unuttum
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "test@example.com"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 5. AUTH – Şifre Sıfırla
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/auth/reset-password
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "token": "TOKEN_FROM_EMAIL",
+  "newPassword": "NewTest123!",
+  "confirmPassword": "NewTest123!"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 6. AUTH – Şifre Değiştir (giriş gerekli)
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "currentPassword": "Admin123!",
+  "newPassword": "Admin1234!",
+  "confirmPassword": "Admin1234!"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 7. AUTH – Çıkış
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 8. KİTAPLAR – Liste (filtresiz)
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/books
+
+###
+
+### ─────────────────────────────────────────
+### 9. KİTAPLAR – Liste (filtreyle)
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/books?pageNumber=1&pageSize=5&sortBy=price&sortDescending=false&minPrice=40&maxPrice=100
+
+###
+
+### ─────────────────────────────────────────
+### 10. KİTAPLAR – Detay
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/books/1
+
+###
+
+### ─────────────────────────────────────────
+### 11. KİTAPLAR – Arama
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/books/search?term=orhan
+
+###
+
+### ─────────────────────────────────────────
+### 12. KİTAPLAR – Öne Çıkan
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/books/featured?count=5
+
+###
+
+### ─────────────────────────────────────────
+### 13. KİTAPLAR – Ekle (Admin/Editor)
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/books
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Yeni Test Kitabı",
+  "isbn": "9789750718999",
+  "description": "Test açıklaması",
+  "price": 59.90,
+  "discountPrice": 49.90,
+  "stockQuantity": 25,
+  "coverImageUrl": "https://via.placeholder.com/300x400",
+  "pageCount": 320,
+  "language": "Turkish",
+  "publishedDate": "2024-01-01T00:00:00Z",
+  "publisher": "Test Yayınevi",
+  "categoryId": 1,
+  "authorId": 1
+}
+
+###
+
+### ─────────────────────────────────────────
+### 14. KİTAPLAR – Güncelle
+### ─────────────────────────────────────────
+
+PUT {{baseUrl}}/books/1
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "title": "Kar (Güncellendi)",
+  "isbn": "9789750718533",
+  "description": "Güncellenmiş açıklama",
+  "price": 80.00,
+  "discountPrice": 65.00,
+  "stockQuantity": 60,
+  "pageCount": 448,
+  "language": "Turkish",
+  "publishedDate": "2002-01-01T00:00:00Z",
+  "publisher": "İletişim Yayınları",
+  "categoryId": 1,
+  "authorId": 1,
+  "status": 0
+}
+
+###
+
+### ─────────────────────────────────────────
+### 15. KİTAPLAR – Sil (Admin)
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/books/11
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 16. KATEGORİLER – Liste
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/categories
+
+###
+
+### ─────────────────────────────────────────
+### 17. KATEGORİLER – Detay
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/categories/1
+
+###
+
+### ─────────────────────────────────────────
+### 18. KATEGORİLER – Ekle
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/categories
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Polisiye",
+  "slug": "polisiye",
+  "description": "Polisiye ve gerilim kitapları",
+  "imageUrl": null,
+  "parentCategoryId": null,
+  "isActive": true,
+  "displayOrder": 9
+}
+
+###
+
+### ─────────────────────────────────────────
+### 19. KATEGORİLER – Güncelle
+### ─────────────────────────────────────────
+
+PUT {{baseUrl}}/categories/9
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Polisiye & Gerilim",
+  "slug": "polisiye-gerilim",
+  "description": "Polisiye, gerilim ve macera kitapları",
+  "isActive": true,
+  "displayOrder": 9
+}
+
+###
+
+### ─────────────────────────────────────────
+### 20. KATEGORİLER – Sil
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/categories/9
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 21. YAZARLAR – Liste
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/authors
+
+###
+
+### ─────────────────────────────────────────
+### 22. YAZARLAR – Detay
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/authors/1
+
+###
+
+### ─────────────────────────────────────────
+### 23. YAZARLAR – Ekle
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/authors
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "firstName": "Ahmet Hamdi",
+  "lastName": "Tanpınar",
+  "bio": "Türk şair, romancı ve deneme yazarı.",
+  "photoUrl": null,
+  "nationality": "Türk",
+  "birthDate": "1901-06-23T00:00:00Z",
+  "isActive": true
+}
+
+###
+
+### ─────────────────────────────────────────
+### 24. YAZARLAR – Güncelle
+### ─────────────────────────────────────────
+
+PUT {{baseUrl}}/authors/9
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "firstName": "Ahmet Hamdi",
+  "lastName": "Tanpınar",
+  "bio": "Türk şair, romancı, deneme yazarı ve edebiyat tarihçisi.",
+  "nationality": "Türk",
+  "birthDate": "1901-06-23T00:00:00Z",
+  "isActive": true
+}
+
+###
+
+### ─────────────────────────────────────────
+### 25. YAZARLAR – Sil
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/authors/9
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 26. SİPARİŞLER – Tüm siparişler (Admin)
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/orders?pageNumber=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 27. SİPARİŞLER – Benim siparişlerim
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/orders/my-orders
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 28. SİPARİŞLER – Detay
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/orders/1
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 29. SİPARİŞLER – Oluştur
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "shippingAddress": "Atatürk Caddesi No:1",
+  "shippingCity": "İstanbul",
+  "shippingCountry": "Türkiye",
+  "shippingPostalCode": "34000",
+  "paymentMethod": 0,
+  "notes": "Kapıda bul",
+  "items": [
+    { "bookId": 1, "quantity": 2 },
+    { "bookId": 3, "quantity": 1 }
+  ]
+}
+
+###
+
+### ─────────────────────────────────────────
+### 30. SİPARİŞLER – Durum güncelle (Admin)
+### ─────────────────────────────────────────
+
+PATCH {{baseUrl}}/orders/1/status
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "status": 2,
+  "paymentStatus": 1,
+  "trackingNumber": "TK123456789TR"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 31. SİPARİŞLER – İptal et
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/orders/1/cancel
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 32. KULLANICILAR – Tüm liste (Admin)
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/users?pageNumber=1&pageSize=10
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 33. KULLANICILAR – Kendi profil
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 34. KULLANICILAR – Profil güncelle
+### ─────────────────────────────────────────
+
+PUT {{baseUrl}}/users/me
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "firstName": "Admin",
+  "lastName": "BookTown",
+  "phoneNumber": "05009998877",
+  "profileImageUrl": null,
+  "dateOfBirth": "1990-01-01T00:00:00Z",
+  "address": "Test Sokak No:5",
+  "city": "Ankara",
+  "country": "Türkiye",
+  "postalCode": "06000"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 35. KULLANICILAR – Aktif/Pasif yap
+### ─────────────────────────────────────────
+
+PATCH {{baseUrl}}/users/USER_ID_HERE/toggle-status
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 36. KULLANICILAR – Rol ata
+### ─────────────────────────────────────────
+
+PATCH {{baseUrl}}/users/USER_ID_HERE/assign-role
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "role": "Editor"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 37. SEPET – Getir
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/cart
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 38. SEPET – Ekle
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/cart
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "bookId": 2,
+  "quantity": 1
+}
+
+###
+
+### ─────────────────────────────────────────
+### 39. SEPET – Miktar güncelle
+### ─────────────────────────────────────────
+
+PUT {{baseUrl}}/cart/2
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "quantity": 3
+}
+
+###
+
+### ─────────────────────────────────────────
+### 40. SEPET – Ürün çıkar
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/cart/2
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 41. SEPET – Temizle
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/cart
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 42. İSTEK LİSTESİ – Getir
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/wishlist
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 43. İSTEK LİSTESİ – Ekle
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/wishlist/4
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 44. İSTEK LİSTESİ – Çıkar
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/wishlist/4
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 45. YORUMLAR – Kitap yorumları
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/reviews/books/1/reviews
+
+###
+
+### ─────────────────────────────────────────
+### 46. YORUMLAR – Yorum ekle
+### ─────────────────────────────────────────
+
+POST {{baseUrl}}/reviews
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "bookId": 1,
+  "rating": 5,
+  "comment": "Harika bir kitap, kesinlikle tavsiye ederim!"
+}
+
+###
+
+### ─────────────────────────────────────────
+### 47. YORUMLAR – Onayla (Admin)
+### ─────────────────────────────────────────
+
+PATCH {{baseUrl}}/reviews/1/approve
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 48. YORUMLAR – Sil (Admin)
+### ─────────────────────────────────────────
+
+DELETE {{baseUrl}}/reviews/1
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 49. ADMİN – Dashboard
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 50. ADMİN – En çok satanlar
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/admin/top-books?count=5
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 51. ADMİN – Son siparişler
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/admin/recent-orders?count=10
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 52. ADMİN – Aylık satış raporu
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/admin/monthly-sales
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 53. ADMİN – Düşük stok uyarısı
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/admin/low-stock?threshold=10
+Authorization: Bearer {{adminToken}}
+
+###
+
+### ─────────────────────────────────────────
+### 54. ADMİN – Kategori istatistikleri
+### ─────────────────────────────────────────
+
+GET {{baseUrl}}/admin/category-stats
+Authorization: Bearer {{adminToken}}
+
+###

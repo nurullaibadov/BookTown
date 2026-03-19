@@ -1,0 +1,42 @@
+## .NET Core
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.rsuser
+*.DotSettings.user
+
+## Logs
+Logs/
+*.log
+
+## User secrets & appsettings overrides
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+
+## NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## OS
+.DS_Store
+Thumbs.db
